@@ -1,4 +1,4 @@
-# Policy: https://github.com/bolens/.github/blob/dca68e2aef0df5caae0e6d03470decd17c7ae1e0/docs/auto-assignment.md
+# Policy: https://github.com/bolens/.github/blob/cbe2f2d4e393819c9041853aee2b055807fec90d/docs/auto-assignment.md
 name: Assign maintainer
 
 on:
@@ -18,4 +18,4 @@ jobs:
     permissions:
       issues: write
       pull-requests: write
-    uses: bolens/.github/.github/workflows/reusable-auto-assign.yml@dca68e2aef0df5caae0e6d03470decd17c7ae1e0
+    uses: bolens/.github/.github/workflows/reusable-auto-assign.yml@cbe2f2d4e393819c9041853aee2b055807fec90d

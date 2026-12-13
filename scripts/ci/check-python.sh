@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Execute the supported Python compatibility lane on disposable local fixtures.
 set -euo pipefail
-if [[ $# != 1 || ! $1 =~ ^3\.(11|14)$ ]]; then
-  printf 'usage: check-python.sh 3.11|3.14\n' >&2
+if [[ $# != 1 || ! $1 =~ ^3\.(11|15)$ ]]; then
+  printf 'usage: check-python.sh 3.11|3.15\n' >&2
   exit 2
 fi
 expected=$1

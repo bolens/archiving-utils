@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Update pinned tooling: the newest CI compatibility lane moves from Python 3.14 to 3.15 (3.11 stays the minimum); ShellCheck 0.12.0 is now pinned in CI and the devcontainer instead of Debian's 0.10.0; Ruff 0.17.7, zizmor 1.33.1, Nix 2.36.0, kaniko plugin 2.3.5, git clone plugin 2.12.1, Node 26 for the policy step, refreshed image digests, `install-nix-action` v32.1.0, and the shared fleet tooling revision.
 - Move hosted validation to Woodpecker: add hadolint, build-only runtime and devcontainer image checks, a Windows checkout-integrity pipeline and a gated macOS one. Remove the duplicated GitHub CI and Source lint workflows. Docker now only publishes; Pages deploys on `site/` changes; the development-environment workflow is a manual fallback.
 - Reject symlinks hidden by parent-path normalization before reading inputs or publishing outputs.
 - Reject symlinked configuration and manifest paths. Use regular files for these inputs; dangling default-config links now report an error.

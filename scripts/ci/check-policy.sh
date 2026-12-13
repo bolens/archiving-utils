@@ -11,9 +11,10 @@ scratch=$(mktemp -d "${TMPDIR:-/tmp}/utility-ci-policy.XXXXXX")
 trap 'rm -rf -- "$scratch"' EXIT
 export PIP_NO_CACHE_DIR=1 npm_config_cache="$scratch/npm-cache"
 python3 -m venv "$scratch/venv"
-"$scratch/venv/bin/pip" install --disable-pip-version-check ruff==0.15.20 zizmor==1.29.0
+"$scratch/venv/bin/pip" install --disable-pip-version-check ruff==0.17.7 zizmor==1.33.1
 export PATH="$scratch/venv/bin:$scratch:$PATH"
-tooling=7603518f305fb76f7bb1b9979f2692521f633b82
+bash "$root/scripts/ci/install-shellcheck.sh" "$scratch"
+tooling=cbe2f2d4e393819c9041853aee2b055807fec90d
 git init --quiet "$scratch/tooling"
 git -C "$scratch/tooling" fetch --quiet --depth=1 https://github.com/bolens/.github.git "$tooling"
 git -C "$scratch/tooling" checkout --quiet --detach FETCH_HEAD

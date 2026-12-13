@@ -44,7 +44,7 @@ Source lint workflow and its required context are removed. Keep `ci/woodpecker/p
 check required; the [CI index](docs/woodpecker-transition.md) maps local commands
 and native ownership.
 
-Use the [shared local reproduction instructions](https://github.com/bolens/.github/blob/7603518f305fb76f7bb1b9979f2692521f633b82/docs/source-lint.md)
+Use the [shared local reproduction instructions](https://github.com/bolens/.github/blob/cbe2f2d4e393819c9041853aee2b055807fec90d/docs/source-lint.md)
 with the pinned tooling revision. Review exclusions when adding source files;
 generated and imported files retain their native validation. Retained platform,
 artifact, deployment and release checks keep their existing authority.
@@ -62,7 +62,7 @@ source release tag. PRs never publish packages.
 
 ## Woodpecker validation
 
-The locked Linux native `devenv test`, explicit Python 3.11/3.14 compatibility
+The locked Linux native `devenv test`, explicit Python 3.11/3.15 compatibility
 lanes, pinned source/workflow policy, hadolint and build-only image checks run on
 Woodpecker. See the [CI contract](docs/woodpecker-transition.md) for required
 backends, log evidence and remaining hosted workflows. Require the native

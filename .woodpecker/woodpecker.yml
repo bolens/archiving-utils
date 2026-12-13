@@ -5,7 +5,7 @@ labels:
   backend: docker
 clone:
   git:
-    image: docker.io/woodpeckerci/plugin-git@sha256:9802cb7852dcf31f9c5c1d1ddeadfb9002d4fae85751f7b6a792eedb267bcc59
+    image: docker.io/woodpeckerci/plugin-git:2.12.1@sha256:b8d2401997be68ec25d62bd753fe5d30236e029fe007a5e823177e0e485ae205
     settings:
       depth: 0
       partial: false
@@ -18,7 +18,7 @@ when:
       - cron
 steps:
   - name: development-environment
-    image: docker.io/nixos/nix:2.35.4@sha256:f159a58f390677f41e8e900a74b6e2f9c7f27b364122ae6acf7a652ce6c551c0
+    image: docker.io/nixos/nix:2.36.0@sha256:746280551ddc1c72177d1a597c05eacac86dfaa18d5d649bf86411278bcd5470
     environment:
       CI: 'true'
       NIX_CONFIG: |-
@@ -34,30 +34,32 @@ steps:
       - nix run --accept-flake-config github:cachix/devenv/b904dcb51fe48c30db250038241507f60752f222 -- test
 
   - name: test-python-3-11
-    image: docker.io/library/python:3.11-slim-trixie@sha256:65bd3d9f1d7fa268dd1909973ba7eb4bdf41f6dcf2cfbe76ba9528b170f3fd79
+    image: docker.io/library/python:3.11-slim-trixie@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
     environment:
       DEBIAN_FRONTEND: noninteractive
     commands:
       - apt-get update
-      - apt-get install -y --no-install-recommends ca-certificates git make shellcheck libarchive-tools
+      - apt-get install -y --no-install-recommends ca-certificates curl git make libarchive-tools
+      - bash scripts/ci/install-shellcheck.sh /usr/local/bin
       - bash scripts/ci/check-python.sh 3.11
 
-  - name: test-python-3-14
-    image: docker.io/library/python:3.14-slim-trixie@sha256:af8a5aa14780025dbfbcfbc81bd8a91ebd87711dd5b0f48ed71090949dd7cb1d
+  - name: test-python-3-15
+    image: docker.io/library/python:3.15-slim-trixie@sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d
     environment:
       DEBIAN_FRONTEND: noninteractive
     commands:
       - apt-get update
-      - apt-get install -y --no-install-recommends ca-certificates git make shellcheck libarchive-tools
-      - bash scripts/ci/check-python.sh 3.14
+      - apt-get install -y --no-install-recommends ca-certificates curl git make libarchive-tools
+      - bash scripts/ci/install-shellcheck.sh /usr/local/bin
+      - bash scripts/ci/check-python.sh 3.15
 
   - name: source-and-workflow-policy
-    image: docker.io/library/node:24-trixie-slim@sha256:0820eaa85e07d0490446dd01d14707e17e6108a36988cf374899cd057eb3812d
+    image: docker.io/library/node:26-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818
     environment:
       DEBIAN_FRONTEND: noninteractive
     commands:
       - apt-get update
-      - apt-get install -y --no-install-recommends ca-certificates curl git python3 python3-venv shellcheck
+      - apt-get install -y --no-install-recommends ca-certificates curl git python3 python3-venv
       - bash scripts/ci/check-policy.sh
 
   # Same threshold as the former hosted Docker job; covers both images.
@@ -71,7 +73,7 @@ steps:
   # credentials). Publication stays in the hosted GHCR workflow, which runs
   # `make test-docker` on the exact image it publishes.
   - name: runtime-image
-    image: docker.io/woodpeckerci/plugin-kaniko:2.3.4@sha256:497071c44ffd0c24d6e3e3e49993c33a6544eb30a5e3f887c031d2b643238432
+    image: docker.io/woodpeckerci/plugin-kaniko:2.3.5@sha256:a481d1dbf661af90b6781735438a35c7b03a9d20510a8b4e5aa16166ea609e0b
     when:
       - event:
           - push
@@ -96,7 +98,7 @@ steps:
       dry-run: true
 
   - name: devcontainer-image
-    image: docker.io/woodpeckerci/plugin-kaniko:2.3.4@sha256:497071c44ffd0c24d6e3e3e49993c33a6544eb30a5e3f887c031d2b643238432
+    image: docker.io/woodpeckerci/plugin-kaniko:2.3.5@sha256:a481d1dbf661af90b6781735438a35c7b03a9d20510a8b4e5aa16166ea609e0b
     when:
       - event:
           - push
