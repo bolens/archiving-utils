@@ -1,6 +1,6 @@
 # archiving-utils
 
-[![CI](https://github.com/bolens/archiving-utils/actions/workflows/ci.yml/badge.svg)](https://github.com/bolens/archiving-utils/actions/workflows/ci.yml)
+[![CI](https://woodpecker.bolens.dev/api/badges/20/status.svg)](https://woodpecker.bolens.dev/repos/20)
 
 Package, inspect, compare, and recover local archives. Every compression pipeline checks the round trip before publishing its output.
 

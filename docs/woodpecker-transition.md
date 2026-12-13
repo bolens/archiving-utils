@@ -18,7 +18,7 @@ private temporary report and environment on success or failure.
 Both compatibility lanes install `libarchive-tools`, run `bsdtar --version` and require the actual libarchive shared library before the full comic/archive tests.
 
 `bash scripts/ci/check-policy.sh` runs the same pinned shared maintained-source
-policy as the retired hosted Source lint workflow, followed by actionlint 1.7.12 and
+policy as the removed hosted Source lint workflow, followed by actionlint 1.7.12 and
 zizmor 1.29.0 with offline medium-severity/medium-confidence thresholds. It
 fetches immutable tooling revision `7603518f305fb76f7bb1b9979f2692521f633b82`, uses
 Ruff 0.15.20 and its locked Node dependencies, and removes invocation-owned
@@ -40,8 +40,13 @@ for local reproduction and Woodpecker execution:
 | `validate` / source and workflow policy | `source-and-workflow-policy` | `bash scripts/ci/check-policy.sh` |
 | `test` / Python 3.11 | `test-python-3-11` | `bash scripts/ci/check-python.sh 3.11` |
 | `test` / Python 3.14 | `test-python-3-14` | `bash scripts/ci/check-python.sh 3.14` |
-| `site` / generated site | retained hosted CI/Pages chain | `make check` verifies the committed generated site |
-| `publish` / runtime container | retained hosted Docker/GHCR | `make test-docker`; publication stays on trusted main |
+| `validate` / containers | `container-lint` | `hadolint --failure-threshold warning Dockerfile` (and `.devcontainer/Dockerfile`) |
+| `validate` / runtime image | `runtime-image` (kaniko build, no push) | `make test-docker` |
+| `validate` / devcontainer image | `devcontainer-image` (kaniko build, no push) | `docker build .devcontainer` |
+| `validate` / Windows checkout | `windows.yml` `checkout-integrity` (win01) | `git status --porcelain=v1 --untracked-files=no`; `git ls-files --eol` |
+| `validate` / macOS checkout | `macos.yml` `checkout-integrity` (mac01, gated) | same as Windows |
+| `site` / generated site | Python lanes (`make check`); hosted Pages deploys on main | `make check` verifies the committed generated site |
+| `publish` / runtime container | hosted Docker/GHCR (main, dispatch) | `make test-docker`; publication stays on trusted main |
 
 The Python helper delegates to the existing `make check test-all` command rather
 than copying tests. Local compatibility reproduction requires the selected
@@ -49,19 +54,36 @@ interpreter first on PATH and the same real backend packages as the lane image.
 The policy helper uses public downloads into a private temporary directory; it
 does not install tools into the developer's environment.
 
+## Workflow files
+
+`.woodpecker/woodpecker.yml` keeps the protected identity
+`ci/woodpecker/pr/woodpecker`. The image build steps run only when Docker-relevant
+paths or `.woodpecker/**` change, and on manual runs. Both use unprivileged kaniko
+with `dry-run`, so they prove the images build but never run them.
+
+`.woodpecker/windows.yml` runs on win01 (local backend, Git and PowerShell only)
+for main pushes, PRs and manual runs. The product targets GNU/Linux; this step only
+proves an NTFS checkout reproduces the commit with LF working files.
+`.woodpecker/macos.yml` performs the same check on mac01 in POSIX sh. mac01 is still
+being provisioned, so it runs only on the `os-checks` cron or a manual run with
+`UTILS_OS_CHECKS=1` (or `macos`).
+
 ## Delivery boundary
 
-Require actual native PR and genuine-main success for all four steps, plus every
-applicable retained hosted check. The protected native identity remains
-`ci/woodpecker/pr/woodpecker`. The duplicate hosted Source lint workflow is
-retired; its source/workflow policy remains in the native gate. The hosted CI
-workflow remains the Pages
-`workflow_run` prerequisite and retains its weekly schedule and downloadable test
-evidence. A future exact-source handoff or protected-check migration needs its
-own accepted source, settings and event proof; an old green status on an unchanged
-commit does not establish a fresh weekly run.
+Require actual native PR and genuine-main success for `ci/woodpecker/pr/woodpecker`.
+The hosted CI, Source lint and PR Docker workflows are removed; their tests,
+source/workflow policy and Dockerfile lint run in Woodpecker. Hosted GitHub
+workflows remain only where they need GitHub itself:
 
-GitHub retains Python compatibility during this transition, macOS and actual
-Docker/editor development validation, Docker runtime/GHCR publication, Pages/OIDC
-and forge-only update automation. This change creates no release tag or product
+- `docker.yml` publishes to GHCR with the repository token on main pushes and
+  manual dispatch, after `make test-docker` on the exact image.
+- `pages.yml` deploys `site/` on main pushes that change it, and on dispatch.
+- `devenv.yml` is a manual (`workflow_dispatch`) fallback for macOS `devenv test`
+  and the actual Docker development image and devcontainer runs. Woodpecker has no
+  Docker daemon to run a freshly built image, and mac01 has no Nix yet. Dispatch it
+  for changes to `devenv.*` or `.devcontainer/**` until mac01 gets Nix.
+- Spec Kit, auto-assign and Dependabot automation are forge-only.
+
+Pull requests no longer run `make test-docker` or upload test-report artifacts;
+step logs hold the unittest report. This change creates no release tag or product
 version. Recover through a corrective or revert PR without changing media.

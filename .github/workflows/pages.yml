@@ -1,10 +1,13 @@
 name: Pages
 on:
-  # Only successful main runs from this repository can publish the checked source.
-  workflow_run: # zizmor: ignore[dangerous-triggers]
-    workflows: [CI]
-    types: [completed]
+  # Woodpecker's required PR gate (make check) verifies the committed site
+  # before merge; only main publishes it.
+  push:
     branches: [main]
+    paths:
+      - 'site/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
@@ -12,18 +15,12 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    if: >-
-      github.event.workflow_run.conclusion == 'success'
-      && github.event.workflow_run.head_repository.full_name == github.repository
-      && github.event.workflow_run.head_branch == 'main'
-      && (github.event.workflow_run.event == 'push'
-          || github.event.workflow_run.event == 'schedule')
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
           persist-credentials: false
       - uses: actions/upload-pages-artifact@98ef48e41587a300b82de4cf298aa98b57b2faae
         with:

@@ -10,7 +10,7 @@ The shared core parses flags and JSON config, discovers regular files, plans des
 
 `mcp/server.py` shares that engine but exposes a smaller read-only catalog. It requires allowed roots at startup and never accepts arbitrary CLI arguments. The MCP server is local stdio only.
 
-`make generate` builds command wrappers, CLI reference pages, the catalog, and `site/index.html`. Site search and theme controls run locally in the browser. The website never accesses media files. GitHub Pages deploys the checked `site/` directory after CI succeeds on main.
+`make generate` builds command wrappers, CLI reference pages, the catalog, and `site/index.html`. Site search and theme controls run locally in the browser. The website never accesses media files. GitHub Pages deploys the checked `site/` directory when it changes on main; the required Woodpecker gate verifies it before merge.
 
 The Archify specification is maintained separately from the website generator. `deliver` receipts and browser checks are stored in the documentation evidence directory. Generated HTML stays unchanged after delivery.
 

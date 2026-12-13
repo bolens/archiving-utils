@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Move hosted validation to Woodpecker: add hadolint, build-only runtime and devcontainer image checks, a Windows checkout-integrity pipeline and a gated macOS one. Remove the duplicated GitHub CI and Source lint workflows. Docker now only publishes; Pages deploys on `site/` changes; the development-environment workflow is a manual fallback.
 - Reject symlinks hidden by parent-path normalization before reading inputs or publishing outputs.
 - Reject symlinked configuration and manifest paths. Use regular files for these inputs; dangling default-config links now report an error.
 
