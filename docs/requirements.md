@@ -2,9 +2,9 @@
 
 [Documentation](README.md)
 
-GNU/Linux, Bash 4.3+, Python 3.11+, and GNU Make for development shortcuts. No third-party Python packages are used. Python 3.11 and 3.14 run in CI. ShellCheck is required for `make check`.
+GNU/Linux, Bash 4.3+, Python 3.11+, and GNU Make for development shortcuts. No third-party Python packages are used. Python 3.11 and 3.15 run in CI. ShellCheck is required for `make check`; CI, the devcontainer and `scripts/ci/install-shellcheck.sh` pin ShellCheck 0.12.0.
 
-Archive operations use Python standard-library ZIP, TAR, gzip, bz2, and lzma modules. Python must include zlib, bz2, and lzma support. Directory publication requires glibc with `renameat2`, available on supported GNU/Linux systems. The original ZIP/TAR/stream commands need no external archive tool. Comic RAR/7z/Zstandard support additionally uses libarchive; writing CB7 and Zstandard CBT uses bsdtar. CI installs libarchive-tools so native format tests run on both Python versions.
+Archive operations use Python standard-library ZIP, TAR, gzip, bz2, and lzma modules. Python must include zlib, bz2, and lzma support. Directory publication requires glibc with `renameat2`, available on supported GNU/Linux systems. The original ZIP/TAR/stream commands need no external archive tool. Comic RAR/7z/Zstandard support additionally uses libarchive; writing CB7 and Zstandard CBT uses bsdtar. The Woodpecker Python 3.11 and 3.15 lanes install libarchive-tools so native format tests run on both versions.
 
 Development checks need Python, Make, and ShellCheck. Archive operations do not require FFmpeg or ImageMagick.
 

@@ -1,0 +1,39 @@
+# Checkout integrity on a real macOS filesystem (APFS, case-insensitive by
+# default). The product targets GNU/Linux only; this does not run the tools or
+# tests on macOS. It proves the committed tree checks out unchanged with LF
+# working files, using only POSIX sh and Git from the Command Line Tools.
+# mac01 (Intel, platform=darwin/amd64, local backend) is still being
+# provisioned, so this runs only on the "os-checks" cron or a manual run with
+# UTILS_OS_CHECKS=1 (or =macos for this one alone) and never sits pending.
+# Native `devenv test` parity on macOS (formerly a hosted macos-latest job)
+# needs Nix on mac01 and is deferred until then.
+# `$$` escapes Woodpecker variable substitution; the shell receives `$`.
+labels:
+  platform: darwin/amd64
+  backend: local
+when:
+  - event: cron
+    cron: os-checks
+  - event: manual
+    evaluate: 'UTILS_OS_CHECKS == "1" || UTILS_OS_CHECKS == "macos"'
+steps:
+  - name: checkout-integrity
+    image: bash
+    commands:
+      - |
+        set -eu
+        git --version || { echo 'git is not available on this agent' >&2; exit 1; }
+        changed=$$(git status --porcelain=v1 --untracked-files=no) || { echo 'git status failed' >&2; exit 1; }
+        if [ -n "$$changed" ]; then
+          printf '%s\n' "$$changed" >&2
+          echo 'macOS checkout differs from the commit: tracked files modified after clone' >&2
+          exit 1
+        fi
+        eol=$$(git ls-files --eol) || { echo 'git ls-files --eol failed' >&2; exit 1; }
+        crlf=$$(printf '%s\n' "$$eol" | grep -E '(^|[[:space:]])w/crlf([[:space:]]|$$)' || true)
+        if [ -n "$$crlf" ]; then
+          printf '%s\n' "$$crlf" >&2
+          echo 'macOS checkout has CRLF working files despite eol=lf' >&2
+          exit 1
+        fi
+        echo "macOS checkout matches the commit: $$(printf '%s\n' "$$eol" | wc -l | tr -d ' ') tracked files, no CRLF working files"

@@ -68,7 +68,7 @@ sys.exit(int(os.environ.get("MAKE_EXIT", "0")))
         return result
 
     def test_both_supported_lanes_use_canonical_make_and_private_environment(self):
-        for version in ["3.11", "3.14"]:
+        for version in ["3.11", "3.15"]:
             with self.subTest(version=version):
                 result = self.run_lane(version, FIXTURE_PYTHON=version)
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -80,9 +80,9 @@ sys.exit(int(os.environ.get("MAKE_EXIT", "0")))
                 self.assertIn("make output is preserved", result.stdout)
 
     def test_wrong_interpreter_fails_before_backend_or_make(self):
-        result = self.run_lane("3.11", FIXTURE_PYTHON="3.14")
+        result = self.run_lane("3.11", FIXTURE_PYTHON="3.15")
         self.assertEqual(result.returncode, 2)
-        self.assertIn("Expected Python 3.11, found 3.14", result.stderr)
+        self.assertIn("Expected Python 3.11, found 3.15", result.stderr)
         self.assertFalse(self.record.exists())
 
     def test_missing_required_backend_fails_instead_of_skipping_tests(self):
@@ -99,7 +99,7 @@ sys.exit(int(os.environ.get("MAKE_EXIT", "0")))
         self.assertTrue(self.record.exists())
 
     def test_unsupported_lane_or_missing_argument_is_usage_error(self):
-        for arguments in [(), ("3.15",), ("3.11", "unexpected")]:
+        for arguments in [(), ("3.14",), ("3.11", "unexpected")]:
             with self.subTest(arguments=arguments):
                 self.assertEqual(self.run_lane(*arguments).returncode, 2)
                 self.assertFalse(self.record.exists())

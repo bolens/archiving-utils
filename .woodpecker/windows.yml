@@ -1,0 +1,39 @@
+# Checkout integrity on a real Windows/NTFS filesystem. The product targets
+# GNU/Linux only; this does not run the tools or tests on Windows. It proves
+# that a Windows clone (Git for Windows defaults, NTFS case and name rules)
+# reproduces the committed tree byte-for-byte: no tracked file is modified
+# after checkout and `* text=auto eol=lf` yields LF working files.
+# Needs a Woodpecker agent with the local backend and Git, labelled
+# platform=windows/amd64 (win01). Only Git and PowerShell are assumed.
+# `$$` escapes Woodpecker variable substitution; PowerShell receives `$`.
+labels:
+  platform: windows/amd64
+  backend: local
+when:
+  - event: push
+    branch: main
+  - event:
+      - pull_request
+      - manual
+steps:
+  - name: checkout-integrity
+    image: powershell
+    commands:
+      - |
+        $$ErrorActionPreference = 'Stop'
+        git --version
+        if ($$LASTEXITCODE -ne 0) { throw 'git is not available on this agent' }
+        $$changed = @(git status --porcelain=v1 --untracked-files=no)
+        if ($$LASTEXITCODE -ne 0) { throw "git status failed with exit code $$LASTEXITCODE" }
+        if ($$changed.Count -gt 0) {
+          $$changed | Write-Host
+          throw "Windows checkout differs from the commit: $$($$changed.Count) tracked file(s) modified after clone"
+        }
+        $$eol = @(git ls-files --eol)
+        if ($$LASTEXITCODE -ne 0) { throw "git ls-files --eol failed with exit code $$LASTEXITCODE" }
+        $$crlf = @($$eol | Where-Object { $$_ -match '(^|\s)w/crlf(\s|$$)' })
+        if ($$crlf.Count -gt 0) {
+          $$crlf | Write-Host
+          throw "Windows checkout has CRLF working files despite eol=lf: $$($$crlf.Count) file(s)"
+        }
+        Write-Host "Windows checkout matches the commit: $$($$eol.Count) tracked files, no CRLF working files"

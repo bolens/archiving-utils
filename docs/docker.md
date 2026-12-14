@@ -19,8 +19,9 @@ from this Dockerfile, but are not validated by the current CI.
 ## Published images
 
 Main pushes build, test and publish `ghcr.io/bolens/archiving-utils:latest` and
-`ghcr.io/bolens/archiving-utils:sha-<full-commit>`. PRs and the weekly scheduled check
-build and test only. The publication job tests the exact local image it pushes.
+`ghcr.io/bolens/archiving-utils:sha-<full-commit>`. Manual dispatch on main
+rebuilds, tests and republishes. PRs never publish: Woodpecker runs
+hadolint and a build-only image check. The publication job tests the exact local image it pushes.
 No host tools, release tags or personal access tokens are installed by the image.
 Use a registry digest for deployment pinning because tags can move.
 

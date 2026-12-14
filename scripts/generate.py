@@ -102,7 +102,7 @@ def generate():
     )
     files[Path("README.md")] = f"""# {suite}
 
-[![CI](https://github.com/bolens/{suite}/actions/workflows/ci.yml/badge.svg)](https://github.com/bolens/{suite}/actions/workflows/ci.yml)
+[![CI](https://woodpecker.bolens.dev/api/badges/20/status.svg)](https://woodpecker.bolens.dev/repos/20)
 
 {d["intro"]}
 

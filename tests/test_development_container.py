@@ -78,21 +78,25 @@ class DevelopmentWorkflowTests(unittest.TestCase):
     def smoke_script(self):
         source = self.workflow()
         start = source.index("      - name: Validate VS Code devcontainer image\n")
-        step = source[start:source.index("\n  result:", start)]
+        step = source[start:]
         self.assertIn("        if: runner.os == 'Linux'\n", step)
         script = step.split("        run: |\n", 1)[1]
         return "\n".join(line[10:] for line in script.splitlines()) + "\n"
 
-    def test_devcontainer_changes_select_environment_and_existing_nix_proof_stays(self):
-        source = self.workflow()
-        block = source.split("            environment:\n", 1)[1].split("\n\n", 1)[0]
-        patterns = re.findall(r"^              - '([^']+)'$", block, re.M)
+    def test_devcontainer_changes_select_native_image_check_and_fallback_stays(self):
+        root = Path(__file__).resolve().parents[1]
+        native = (root / '.woodpecker/woodpecker.yml').read_text()
+        step = native[native.index('  - name: devcontainer-image\n'):]
+        step = step[:step.index('      - event: manual\n')]
+        patterns = re.findall(r"^          - (\S+)$", step, re.M)
         self.assertEqual(patterns.count('.devcontainer/**'), 1)
         for path in ('.devcontainer/Dockerfile', '.devcontainer/devcontainer.json',
                      '.devcontainer/post-create.sh', '.devcontainer/smoke.sh',
                      '.devcontainer/.dockerignore', '.devcontainer/nested/helper.sh'):
             self.assertTrue(any(fnmatchcase(path, item) for item in patterns), path)
         self.assertFalse(any(fnmatchcase('unselected.tmp', item) for item in patterns))
+        self.assertIn('      context: .devcontainer\n', native)
+        source = self.workflow()
         self.assertIn('python3 scripts/development-container.py build docker', source)
         self.assertIn('python3 scripts/development-container.py run docker -- make check test-all', source)
         config = json.loads((Path(__file__).resolve().parents[1] / '.devcontainer/devcontainer.json').read_text())

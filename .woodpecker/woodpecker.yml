@@ -1,0 +1,115 @@
+# Portable Linux development gate. No host mounts or publishing credentials.
+# The file name keeps the protected status ci/woodpecker/pr/woodpecker.
+labels:
+  platform: linux/amd64
+  backend: docker
+clone:
+  git:
+    image: docker.io/woodpeckerci/plugin-git:2.12.1@sha256:b8d2401997be68ec25d62bd753fe5d30236e029fe007a5e823177e0e485ae205
+    settings:
+      depth: 0
+      partial: false
+when:
+  - event: push
+    branch: main
+  - event:
+      - pull_request
+      - manual
+      - cron
+steps:
+  - name: development-environment
+    image: docker.io/nixos/nix:2.36.0@sha256:746280551ddc1c72177d1a597c05eacac86dfaa18d5d649bf86411278bcd5470
+    environment:
+      CI: 'true'
+      NIX_CONFIG: |-
+        experimental-features = nix-command flakes
+        sandbox = false
+        build-users-group = nixbld
+        max-jobs = 1
+        cores = 2
+        extra-substituters = https://devenv.cachix.org
+        extra-trusted-public-keys = devenv.cachix.org-1:w1cLUi8dv3hnoSPGAuibQv+f9TZLr6cv/Hm9XgU50cw=
+    commands:
+      - git config --global --add safe.directory "$CI_WORKSPACE"
+      - nix run --accept-flake-config github:cachix/devenv/b904dcb51fe48c30db250038241507f60752f222 -- test
+
+  - name: test-python-3-11
+    image: docker.io/library/python:3.11-slim-trixie@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+    environment:
+      DEBIAN_FRONTEND: noninteractive
+    commands:
+      - apt-get update
+      - apt-get install -y --no-install-recommends ca-certificates curl git make libarchive-tools
+      - bash scripts/ci/install-shellcheck.sh /usr/local/bin
+      - bash scripts/ci/check-python.sh 3.11
+
+  - name: test-python-3-15
+    image: docker.io/library/python:3.15-slim-trixie@sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d
+    environment:
+      DEBIAN_FRONTEND: noninteractive
+    commands:
+      - apt-get update
+      - apt-get install -y --no-install-recommends ca-certificates curl git make libarchive-tools
+      - bash scripts/ci/install-shellcheck.sh /usr/local/bin
+      - bash scripts/ci/check-python.sh 3.15
+
+  - name: source-and-workflow-policy
+    image: docker.io/library/node:26-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818
+    environment:
+      DEBIAN_FRONTEND: noninteractive
+    commands:
+      - apt-get update
+      - apt-get install -y --no-install-recommends ca-certificates curl git python3 python3-venv
+      - bash scripts/ci/check-policy.sh
+
+  # Same threshold as the former hosted Docker job; covers both images.
+  - name: container-lint
+    image: docker.io/hadolint/hadolint:v2.16.1-debian@sha256:951bcea0b2477d88ccee6bb87c5b089a2f7820e47a0690ad57ba3e1595124d90
+    commands:
+      - hadolint --failure-threshold warning Dockerfile
+      - hadolint --failure-threshold warning .devcontainer/Dockerfile
+
+  # Build-only image checks with unprivileged kaniko (dry-run: no push, no
+  # credentials). Publication stays in the hosted GHCR workflow, which runs
+  # `make test-docker` on the exact image it publishes.
+  - name: runtime-image
+    image: docker.io/woodpeckerci/plugin-kaniko:2.3.5@sha256:a481d1dbf661af90b6781735438a35c7b03a9d20510a8b4e5aa16166ea609e0b
+    when:
+      - event:
+          - push
+          - pull_request
+        path:
+          - Dockerfile
+          - .dockerignore
+          - bin/**
+          - lib/**
+          - conversion/**
+          - util/**
+          - mcp/**
+          - VERSION
+          - LICENSE
+          - .woodpecker/**
+      - event: manual
+    settings:
+      dockerfile: Dockerfile
+      context: .
+      registry: ghcr.io
+      repo: bolens/archiving-utils
+      dry-run: true
+
+  - name: devcontainer-image
+    image: docker.io/woodpeckerci/plugin-kaniko:2.3.5@sha256:a481d1dbf661af90b6781735438a35c7b03a9d20510a8b4e5aa16166ea609e0b
+    when:
+      - event:
+          - push
+          - pull_request
+        path:
+          - .devcontainer/**
+          - .woodpecker/**
+      - event: manual
+    settings:
+      dockerfile: .devcontainer/Dockerfile
+      context: .devcontainer
+      registry: ghcr.io
+      repo: bolens/archiving-utils
+      dry-run: true

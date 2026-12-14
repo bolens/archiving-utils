@@ -6,7 +6,7 @@
 
 Archive tests exercise compression and packaging formats, malicious member paths, links, duplicates, limits, corruption, extraction, and batch collisions.
 
-Original archive functional tests use Python standard-library modules. Comic native-format tests require libarchive and bsdtar and report an explicit skip when unavailable. CI requires those backends. The unittest report names every skip. CI installs the core dependencies and retains the report as an artifact. Tests require no personal media and perform no network enrichment.
+Original archive functional tests use Python standard-library modules. Comic native-format tests require libarchive and bsdtar and report an explicit skip when unavailable. The Woodpecker Python lanes require those backends. The unittest report names every skip. Woodpecker installs the core dependencies and keeps the report in the step log. Tests require no personal media and perform no network enrichment.
 
 Shared regression tests also cover direct manifest-response round trips, malformed and ambiguous manifests, size-filtered duplicate hashing, and bounded batch submission with stable result ordering.
 
@@ -38,4 +38,6 @@ publication. Explicit output filenames cannot override the selected encoder.
 `make test-docker` builds the runtime image and tests disposable bind-mounted
 fixtures, non-root ownership, read-only root operation and CLI failure behavior.
 It requires Docker and host Python 3.11+. `CONTAINER_ENGINE=podman` uses rootless
-Podman locally. Docker CI runs this target on every PR and main push.
+Podman locally. The hosted Docker publish job runs this target on the exact image it
+publishes (main pushes, weekly and on dispatch). Woodpecker lints and builds the image
+on PRs but cannot run it.
