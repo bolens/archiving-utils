@@ -1,0 +1,33 @@
+documentation:
+  - changed-files:
+      - any-glob-to-any-file:
+          - '**/*.md'
+          - 'docs/**'
+
+github-actions:
+  - changed-files:
+      - any-glob-to-any-file:
+          - '.github/**'
+
+tests:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'tests/**'
+
+shell:
+  - changed-files:
+      - any-glob-to-any-file:
+          - '**/*.bash'
+          - '**/*.sh'
+
+python:
+  - changed-files:
+      - any-glob-to-any-file:
+          - '**/*.py'
+
+docker:
+  - changed-files:
+      - any-glob-to-any-file:
+          - '**/Dockerfile*'
+          - '**/compose*.yml'
+          - '**/compose*.yaml'
