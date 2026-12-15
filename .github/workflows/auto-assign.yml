@@ -4,9 +4,8 @@ name: Assign maintainer
 on:
   issues:
     types: [opened, reopened, transferred]
-  # Metadata only: the pinned reusable workflow never checks out or executes PR code.
-  pull_request_target: # zizmor: ignore[dangerous-triggers]
-    types: [opened, reopened]
+  # No pull_request_target: GitHub blocks it on public repositories by default.
+  # The daily schedule assigns open pull requests along with issues.
   schedule:
     - cron: '15 9 * * *'
   workflow_dispatch:
