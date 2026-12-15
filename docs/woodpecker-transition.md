@@ -83,6 +83,8 @@ workflows remain only where they need GitHub itself:
   Docker daemon to run a freshly built image, and mac01 has no Nix yet. Dispatch it
   for changes to `devenv.*` or `.devcontainer/**` until mac01 gets Nix.
 - Spec Kit, auto-assign and Dependabot automation are forge-only.
+- `pr-labeler.yml` labels same-repository pull requests by changed area from
+  `.github/labeler.yml`.
 
 Pull requests no longer run `make test-docker` or upload test-report artifacts;
 step logs hold the unittest report. This change creates no release tag or product
