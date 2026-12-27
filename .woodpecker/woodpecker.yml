@@ -34,32 +34,30 @@ steps:
       - nix run --accept-flake-config github:cachix/devenv/b904dcb51fe48c30db250038241507f60752f222 -- test
 
   - name: test-python-3-11
-    image: docker.io/library/python:3.11-slim-trixie@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+    image: harbor.local:5443/homelab/woodpecker-python311@sha256:ff27a9d900facc784fe794199614453cb81ed803720e8b5cd198058c30ec5941
     environment:
       DEBIAN_FRONTEND: noninteractive
     commands:
       - apt-get update
-      - apt-get install -y --no-install-recommends ca-certificates curl git make libarchive-tools
+      - apt-get install -y --no-install-recommends libarchive-tools
       - bash scripts/ci/install-shellcheck.sh /usr/local/bin
       - bash scripts/ci/check-python.sh 3.11
 
   - name: test-python-3-15
-    image: docker.io/library/python:3.15-slim-trixie@sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d
+    image: harbor.local:5443/homelab/woodpecker-python315@sha256:467af7c18fcd959b44e3ea45a0d2c381f699548403050ec331925aa302052799
     environment:
       DEBIAN_FRONTEND: noninteractive
     commands:
       - apt-get update
-      - apt-get install -y --no-install-recommends ca-certificates curl git make libarchive-tools
+      - apt-get install -y --no-install-recommends libarchive-tools
       - bash scripts/ci/install-shellcheck.sh /usr/local/bin
       - bash scripts/ci/check-python.sh 3.15
 
   - name: source-and-workflow-policy
-    image: docker.io/library/node:26-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818
+    image: harbor.local:5443/homelab/woodpecker-lint26@sha256:42c0103777514e00a7e4a0b9e91f93b75740e294494c0e772e7a3b36ca5a5a28
     environment:
       DEBIAN_FRONTEND: noninteractive
     commands:
-      - apt-get update
-      - apt-get install -y --no-install-recommends ca-certificates curl git python3 python3-venv
       - bash scripts/ci/check-policy.sh
 
   # Same threshold as the former hosted Docker job; covers both images.
